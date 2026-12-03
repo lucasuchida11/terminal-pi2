@@ -12,7 +12,7 @@ cd terminal-pi2
 ## 2. Compilar e testar
 
 ```bash
-gcc -Wall -o terminal src/main.c src/parser.c src/comandos.c src/cesar.c src/afim.c src/usuarios.c
+gcc -Wall -o terminal src/main.c src/parser.c src/comandos.c src/afim.c src/usuarios.c
 ./terminal
 make testes    # roda os testes
 ```
