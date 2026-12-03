@@ -13,16 +13,21 @@
 int main()
 {
     char linha[TAM], comando[50];
+    int lido;
 
     printf("Terminal PI2 - digite ajuda para ver os comandos\n");
 
     while (1) {
         printf("%s> ", usuario_logado);          /* ex.: "ana> " */
-        if (fgets(linha, TAM, stdin) == NULL)
+        lido = ler_linha(linha, TAM);
+        if (lido == 0)
             break;                               /* acabou a entrada */
-        tirar_enter(linha);
+        if (lido == -1) {
+            printf("erro: linha muito grande (maximo %d caracteres)\n", TAM - 2);
+            continue;
+        }
 
-        strcpy(comando, "");
+        comando[0] = '\0';
         sscanf(linha, "%49s", comando);          /* primeira palavra */
 
         if (strcmp(comando, "") == 0)

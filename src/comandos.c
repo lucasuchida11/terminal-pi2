@@ -45,7 +45,10 @@ void cmd_ec(char linha[])
         printf("erro: falta o texto. Uso: ec <texto>\n");
         return;
     }
-    tirar_aspas(texto);
+    if (!tirar_aspas(texto)) {
+        printf("erro: aspas sem fechar\n");
+        return;
+    }
     printf("%s\n", texto);
 }
 
@@ -66,7 +69,10 @@ void cmd_criar(char linha[])
         printf("erro: falta o texto. Uso: criar <arquivo> <texto>\n");
         return;
     }
-    tirar_aspas(texto);
+    if (!tirar_aspas(texto)) {
+        printf("erro: aspas sem fechar\n");
+        return;
+    }
 
     arquivo = fopen(nome, "w");   /* "w" cria o arquivo ou apaga o que tinha */
     if (arquivo == NULL) {
