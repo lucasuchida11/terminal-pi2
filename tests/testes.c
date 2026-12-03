@@ -41,12 +41,12 @@ int main()
 
     /* ---------- parser ---------- */
     colocar(t, "ola\r\n");
-    tirar_enter(t);
-    testar(strcmp(t, "ola") == 0, "tirar_enter tira \\r\\n");
+    tirar_enter_e_espacos(t);
+    testar(strcmp(t, "ola") == 0, "tirar_enter_e_espacos tira \\r\\n");
 
     colocar(t, "ola   ");
-    tirar_enter(t);
-    testar(strcmp(t, "ola") == 0, "tirar_enter tira espacos do fim");
+    tirar_enter_e_espacos(t);
+    testar(strcmp(t, "ola") == 0, "tirar_enter_e_espacos tira espacos do fim");
 
     colocar(t, "\"ola mundo\"");
     testar(tirar_aspas(t) == 1 && strcmp(t, "ola mundo") == 0, "tirar_aspas tira as aspas");

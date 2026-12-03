@@ -9,7 +9,7 @@
 #define LINHA_GRANDE -1    /* a linha nao coube e foi jogada fora */
 
 int ler_linha(char texto[], int tam);
-void tirar_enter(char texto[]);
+void tirar_enter_e_espacos(char texto[]);
 int tirar_aspas(char texto[]);
 char *depois_das_palavras(char linha[], int n);
 char *separar_ultima_palavra(char texto[]);

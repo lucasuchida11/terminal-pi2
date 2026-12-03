@@ -88,7 +88,7 @@ O código fica na pasta `src/`, separado por assunto:
 | Arquivo | O que tem |
 |---|---|
 | `main.c` | O laço principal que lê a linha e chama o comando |
-| `parser.c` / `parser.h` | Funções para tratar a linha: `ler_linha`, `tirar_enter`, `tirar_aspas`, `depois_das_palavras`, `separar_ultima_palavra` e `texto_para_numero` |
+| `parser.c` / `parser.h` | Funções para tratar a linha: `ler_linha`, `tirar_enter_e_espacos`, `tirar_aspas`, `depois_das_palavras`, `separar_ultima_palavra` e `texto_para_numero` |
 | `comandos.c` / `comandos.h` | Os comandos `ajuda`, `ec`, `criar` e `cat` (a ajuda fica numa tabela, uma linha por comando) |
 | `cifras.c` / `cifras.h` | A cifra de César e a cifra afim (`trocar_letra`, `inverso_mod26`, `cesar` e `afim`) |
 | `usuarios.c` / `usuarios.h` | `registrar`, `login`, `logout` e `quem-sou` |

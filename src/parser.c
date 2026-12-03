@@ -15,12 +15,12 @@ int ler_linha(char texto[], int tam)
             ;   /* joga fora o que sobrou da linha */
         return LINHA_GRANDE;
     }
-    tirar_enter(texto);
+    tirar_enter_e_espacos(texto);
     return LINHA_OK;
 }
 
 /* Tira o Enter (\n) e os espacos que sobraram no final do texto */
-void tirar_enter(char texto[])
+void tirar_enter_e_espacos(char texto[])
 {
     int n = strlen(texto);
     while (n > 0 && (texto[n - 1] == '\n' || texto[n - 1] == '\r' || texto[n - 1] == ' ')) {
@@ -70,7 +70,7 @@ char *separar_ultima_palavra(char texto[])
     if (espaco == NULL)
         return NULL;
     *espaco = '\0';       /* corta o texto no ultimo espaco */
-    tirar_enter(texto);   /* tira espacos que sobraram antes do corte */
+    tirar_enter_e_espacos(texto);   /* tira espacos que sobraram antes do corte */
     return espaco + 1;
 }
 
