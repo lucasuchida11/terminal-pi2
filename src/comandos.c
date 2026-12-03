@@ -4,25 +4,25 @@
 #include "parser.h"
 #include "comandos.h"
 
-/* Lista dos comandos, usada pelo comando ajuda */
-char *comandos[] = {"ajuda", "sair", "ec", "criar", "cat", "cesar", "afim",
-                    "registrar", "login", "logout", "quem-sou"};
-char *descricoes[] = {"mostra os comandos", "fecha o terminal", "repete um texto",
-                      "cria um arquivo com um texto", "mostra o conteudo de um arquivo",
-                      "cifra ou decifra com a cifra de Cesar (chave 0 a 25)",
-                      "cifra ou decifra com a cifra afim (chave a b)",
-                      "cria uma conta", "entra em uma conta", "sai da conta",
-                      "mostra quem esta logado"};
-char *usos[] = {"ajuda [comando]", "sair", "ec <texto>", "criar <arquivo> <texto>",
-                "cat <arquivo>",
-                "cesar cifrar|decifrar -t <texto> <chave>  ou  -f <arquivo> <chave>",
-                "afim cifrar|decifrar -t <texto> <a> <b>  ou  -f <arquivo> <a> <b>\n"
-                "     a: 1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23 ou 25   b: 0 a 25",
-                "registrar <usuario>", "login <usuario>", "logout", "quem-sou"};
-char *exemplos[] = {"ajuda cesar", "sair", "ec ola mundo", "criar msg.txt def",
-                    "cat msg.txt", "cesar cifrar -t ABC 3  ->  DEF",
-                    "afim cifrar -t ABC 5 8  ->  INS", "registrar ana", "login ana",
-                    "logout", "quem-sou"};
+/* Ajuda dos comandos: cada linha tem nome, descricao, uso e exemplo */
+char *ajuda[][4] = {
+    {"ajuda", "mostra os comandos", "ajuda [comando]", "ajuda cesar"},
+    {"sair", "fecha o terminal", "sair", "sair"},
+    {"ec", "repete um texto", "ec <texto>", "ec ola mundo"},
+    {"criar", "cria um arquivo com um texto", "criar <arquivo> <texto>", "criar msg.txt def"},
+    {"cat", "mostra o conteudo de um arquivo", "cat <arquivo>", "cat msg.txt"},
+    {"cesar", "cifra ou decifra com a cifra de Cesar (chave 0 a 25)",
+     "cesar cifrar|decifrar -t <texto> <chave>  ou  -f <arquivo> <chave>",
+     "cesar cifrar -t ABC 3  ->  DEF"},
+    {"afim", "cifra ou decifra com a cifra afim (chave a b)",
+     "afim cifrar|decifrar -t <texto> <a> <b>  ou  -f <arquivo> <a> <b>\n"
+     "     a: 1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23 ou 25   b: 0 a 25",
+     "afim cifrar -t ABC 5 8  ->  INS"},
+    {"registrar", "cria uma conta", "registrar <usuario>", "registrar ana"},
+    {"login", "entra em uma conta", "login <usuario>", "login ana"},
+    {"logout", "sai da conta", "logout", "logout"},
+    {"quem-sou", "mostra quem esta logado", "quem-sou", "quem-sou"},
+};
 int total_comandos = 11;
 
 void cmd_ajuda(char linha[])
@@ -34,14 +34,14 @@ void cmd_ajuda(char linha[])
     if (strcmp(nome, "") == 0) {
         printf("Comandos disponiveis:\n");
         for (i = 0; i < total_comandos; i++)
-            printf("  %-10s %s\n", comandos[i], descricoes[i]);
+            printf("  %-10s %s\n", ajuda[i][0], ajuda[i][1]);
         return;
     }
     for (i = 0; i < total_comandos; i++) {
-        if (strcmp(nome, comandos[i]) == 0) {
-            printf("%s: %s\n", comandos[i], descricoes[i]);
-            printf("Uso: %s\n", usos[i]);
-            printf("Exemplo: %s\n", exemplos[i]);
+        if (strcmp(nome, ajuda[i][0]) == 0) {
+            printf("%s: %s\n", ajuda[i][0], ajuda[i][1]);
+            printf("Uso: %s\n", ajuda[i][2]);
+            printf("Exemplo: %s\n", ajuda[i][3]);
             return;
         }
     }
