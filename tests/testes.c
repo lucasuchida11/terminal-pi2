@@ -3,8 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "../src/parser.h"
-#include "../src/cesar.h"
-#include "../src/afim.h"
+#include "../src/cifras.h"
 #include "../src/usuarios.h"
 
 int passou = 0, falhou = 0;
@@ -26,24 +25,12 @@ void colocar(char t[], char texto[])
     snprintf(t, 100, "%s", texto);
 }
 
-/* Aplica a cesar em um texto inteiro */
-void cesar_texto(char t[], int k)
-{
-    int i;
-    for (i = 0; t[i] != '\0'; i++)
-        t[i] = cesar_letra(t[i], k);
-}
-
-/* Aplica a afim em um texto inteiro */
+/* Aplica a cifra afim em um texto inteiro (a Cesar e a afim com a = 1) */
 void afim_texto(char t[], int a, int b, int decifrar)
 {
     int i;
-    for (i = 0; t[i] != '\0'; i++) {
-        if (decifrar)
-            t[i] = afim_decifrar_letra(t[i], inverso_mod26(a), b);
-        else
-            t[i] = afim_cifrar_letra(t[i], a, b);
-    }
+    for (i = 0; t[i] != '\0'; i++)
+        t[i] = trocar_letra(t[i], a, b, decifrar);
 }
 
 int main()
@@ -95,18 +82,18 @@ int main()
 
     /* ---------- cifra de Cesar ---------- */
     colocar(t, "ABC");
-    cesar_texto(t, 3);
+    afim_texto(t, 1, 3, 0);
     testar(strcmp(t, "DEF") == 0, "cesar ABC 3 = DEF");
 
     colocar(t, "xyz");
-    cesar_texto(t, 3);
+    afim_texto(t, 1, 3, 0);
     testar(strcmp(t, "abc") == 0, "cesar xyz 3 = abc (da a volta)");
 
     colocar(t, "Ola, Mundo! 123");
-    cesar_texto(t, 3);
+    afim_texto(t, 1, 3, 0);
     testar(strcmp(t, "Rod, Pxqgr! 123") == 0, "cesar mantem pontuacao e numeros");
 
-    cesar_texto(t, 26 - 3);
+    afim_texto(t, 1, 3, 1);
     testar(strcmp(t, "Ola, Mundo! 123") == 0, "cesar decifrar volta ao original");
 
     /* ---------- cifra afim ---------- */
@@ -147,8 +134,8 @@ int main()
             continue;
         for (b = 0; b < 26; b++) {
             for (x = 0; x < 26; x++) {
-                char c = afim_cifrar_letra('A' + x, a, b);
-                if (afim_decifrar_letra(c, inverso_mod26(a), b) != 'A' + x)
+                char c = trocar_letra('A' + x, a, b, 0);
+                if (trocar_letra(c, a, b, 1) != 'A' + x)
                     certo = 0;
             }
         }

@@ -7,8 +7,7 @@
 #include <string.h>
 #include "parser.h"
 #include "comandos.h"
-#include "cesar.h"
-#include "afim.h"
+#include "cifras.h"
 #include "usuarios.h"
 
 int main()
