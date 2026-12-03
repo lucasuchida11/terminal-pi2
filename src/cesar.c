@@ -1,6 +1,5 @@
 /* Cifra de Cesar */
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include "parser.h"
 #include "cesar.h"
@@ -19,29 +18,20 @@ char cesar_letra(char c, int k)
 void cmd_cesar(char linha[])
 {
     char operacao[20] = "", modo[5] = "", resto[TAM];
-    char *chave, *espaco;
+    char *chave;
     int k, i, c;
 
     sscanf(linha, "%*s %19s %4s", operacao, modo);
-    strcpy(resto, depois_das_palavras(linha, 3));   /* sobra "<texto> <chave>" */
+    snprintf(resto, sizeof(resto), "%s", depois_das_palavras(linha, 3));  /* sobra "<texto> <chave>" */
 
-    /* a chave e a ultima palavra da linha */
-    espaco = strrchr(resto, ' ');
-    if (strcmp(operacao, "") == 0 || strcmp(modo, "") == 0 || espaco == NULL) {
+    chave = separar_ultima_palavra(resto);   /* a chave e a ultima palavra */
+    if (strcmp(operacao, "") == 0 || strcmp(modo, "") == 0 || chave == NULL) {
         printf("erro: faltam argumentos. Digite: ajuda cesar\n");
         return;
     }
-    *espaco = '\0';          /* corta o resto em dois: texto e chave */
-    chave = espaco + 1;
 
-    for (i = 0; chave[i] != '\0'; i++) {
-        if (chave[i] < '0' || chave[i] > '9') {
-            printf("erro: a chave precisa ser um numero de 0 a 25\n");
-            return;
-        }
-    }
-    k = atoi(chave);
-    if (k > 25) {
+    k = texto_para_numero(chave);
+    if (k < 0 || k > 25) {
         printf("erro: a chave precisa ser um numero de 0 a 25\n");
         return;
     }
@@ -54,7 +44,10 @@ void cmd_cesar(char linha[])
     }
 
     if (strcmp(modo, "-t") == 0) {
-        tirar_aspas(resto);
+        if (!tirar_aspas(resto)) {
+            printf("erro: aspas sem fechar\n");
+            return;
+        }
         for (i = 0; resto[i] != '\0'; i++)
             printf("%c", cesar_letra(resto[i], k));
         printf("\n");
@@ -68,11 +61,16 @@ void cmd_cesar(char linha[])
             return;
         }
         if (strcmp(operacao, "cifrar") == 0)
-            sprintf(nome_saida, "%s.cifrado", resto);
+            snprintf(nome_saida, sizeof(nome_saida), "%s.cifrado", resto);
         else
-            sprintf(nome_saida, "%s.decifrado", resto);
+            snprintf(nome_saida, sizeof(nome_saida), "%s.decifrado", resto);
 
         saida = fopen(nome_saida, "w");
+        if (saida == NULL) {
+            printf("erro: nao foi possivel criar %s\n", nome_saida);
+            fclose(entrada);
+            return;
+        }
         while ((c = fgetc(entrada)) != EOF)
             fputc(cesar_letra(c, k), saida);
         fclose(entrada);
