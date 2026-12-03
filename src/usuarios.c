@@ -4,6 +4,9 @@
 #include "parser.h"
 #include "usuarios.h"
 
+#define ARQUIVO_USUARIOS "usuarios.txt"   /* onde ficam as contas */
+#define TAM_SENHA 100                     /* tamanho do vetor da senha */
+
 char usuario_logado[50] = "";
 
 /* Transforma a senha em um numero, para nao salvar a senha de verdade.
@@ -17,11 +20,11 @@ unsigned long transformar_senha(char senha[])
     return h;
 }
 
-/* Procura o usuario em usuarios.txt e devolve a senha transformada dele.
+/* Procura o usuario no arquivo de usuarios e devolve a senha transformada dele.
    Devolve 0 se o usuario nao existe. */
 unsigned long buscar_usuario(char nome[])
 {
-    FILE *arquivo = fopen("usuarios.txt", "r");
+    FILE *arquivo = fopen(ARQUIVO_USUARIOS, "r");
     char nome_lido[50];
     unsigned long senha_lida;
 
@@ -51,16 +54,16 @@ int ler_senha(char mensagem[], char senha[])
 {
     int lido;
     printf("%s", mensagem);
-    lido = ler_linha(senha, 100);
+    lido = ler_linha(senha, TAM_SENHA);
     if (lido == LINHA_GRANDE)
-        printf("erro: senha muito grande (maximo 98 caracteres)\n");
+        printf("erro: senha muito grande (maximo %d caracteres)\n", TAM_SENHA - 2);
     return lido == LINHA_OK;
 }
 
 void cmd_registrar(char linha[])
 {
     char *nome = depois_das_palavras(linha, 1);
-    char senha[100], senha2[100];
+    char senha[TAM_SENHA], senha2[TAM_SENHA];
     FILE *arquivo;
 
     if (!nome_valido(nome)) {
@@ -81,7 +84,7 @@ void cmd_registrar(char linha[])
         printf("erro: a senha nao pode ser vazia\n");
         return;
     }
-    arquivo = fopen("usuarios.txt", "a");   /* "a" escreve no final */
+    arquivo = fopen(ARQUIVO_USUARIOS, "a");   /* "a" escreve no final */
     if (arquivo == NULL) {
         printf("erro: nao foi possivel salvar o usuario\n");
         return;
@@ -94,7 +97,7 @@ void cmd_registrar(char linha[])
 void cmd_login(char linha[])
 {
     char *nome = depois_das_palavras(linha, 1);
-    char senha[100];
+    char senha[TAM_SENHA];
     unsigned long senha_salva;
 
     if (strcmp(usuario_logado, "") != 0) {
