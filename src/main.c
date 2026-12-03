@@ -8,6 +8,7 @@
 #include "parser.h"
 #include "comandos.h"
 #include "cesar.h"
+#include "afim.h"
 #include "usuarios.h"
 
 int main()
@@ -43,6 +44,7 @@ int main()
         else if (strcmp(comando, "criar") == 0)     cmd_criar(linha);
         else if (strcmp(comando, "cat") == 0)       cmd_cat(linha);
         else if (strcmp(comando, "cesar") == 0)     cmd_cesar(linha);
+        else if (strcmp(comando, "afim") == 0)      cmd_afim(linha);
         else if (strcmp(comando, "registrar") == 0) cmd_registrar(linha);
         else if (strcmp(comando, "login") == 0)     cmd_login(linha);
         else if (strcmp(comando, "logout") == 0)    cmd_logout();

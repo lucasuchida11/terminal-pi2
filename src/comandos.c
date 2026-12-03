@@ -5,17 +5,25 @@
 #include "comandos.h"
 
 /* Lista dos comandos, usada pelo comando ajuda */
-char *comandos[] = {"ajuda", "sair", "ec", "criar", "cat", "cesar",
+char *comandos[] = {"ajuda", "sair", "ec", "criar", "cat", "cesar", "afim",
                     "registrar", "login", "logout", "quem-sou"};
 char *descricoes[] = {"mostra os comandos", "fecha o terminal", "repete um texto",
                       "cria um arquivo com um texto", "mostra o conteudo de um arquivo",
-                      "cifra ou decifra com a cifra de Cesar", "cria uma conta",
-                      "entra em uma conta", "sai da conta", "mostra quem esta logado"};
+                      "cifra ou decifra com a cifra de Cesar (chave 0 a 25)",
+                      "cifra ou decifra com a cifra afim (chave a b)",
+                      "cria uma conta", "entra em uma conta", "sai da conta",
+                      "mostra quem esta logado"};
 char *usos[] = {"ajuda [comando]", "sair", "ec <texto>", "criar <arquivo> <texto>",
                 "cat <arquivo>",
                 "cesar cifrar|decifrar -t <texto> <chave>  ou  -f <arquivo> <chave>",
+                "afim cifrar|decifrar -t <texto> <a> <b>  ou  -f <arquivo> <a> <b>\n"
+                "     a: 1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23 ou 25   b: 0 a 25",
                 "registrar <usuario>", "login <usuario>", "logout", "quem-sou"};
-int total_comandos = 10;
+char *exemplos[] = {"ajuda cesar", "sair", "ec ola mundo", "criar msg.txt def",
+                    "cat msg.txt", "cesar cifrar -t ABC 3  ->  DEF",
+                    "afim cifrar -t ABC 5 8  ->  INS", "registrar ana", "login ana",
+                    "logout", "quem-sou"};
+int total_comandos = 11;
 
 void cmd_ajuda(char linha[])
 {
@@ -31,7 +39,9 @@ void cmd_ajuda(char linha[])
     }
     for (i = 0; i < total_comandos; i++) {
         if (strcmp(nome, comandos[i]) == 0) {
-            printf("%s: %s\nUso: %s\n", comandos[i], descricoes[i], usos[i]);
+            printf("%s: %s\n", comandos[i], descricoes[i]);
+            printf("Uso: %s\n", usos[i]);
+            printf("Exemplo: %s\n", exemplos[i]);
             return;
         }
     }

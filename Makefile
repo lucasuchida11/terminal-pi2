@@ -1,2 +1,4 @@
-terminal: src/main.c src/parser.c src/comandos.c src/cesar.c src/usuarios.c
-	gcc -o terminal src/main.c src/parser.c src/comandos.c src/cesar.c src/usuarios.c
+FONTES = src/main.c src/parser.c src/comandos.c src/cesar.c src/afim.c src/usuarios.c
+
+terminal: $(FONTES)
+	gcc -Wall -o terminal $(FONTES)
