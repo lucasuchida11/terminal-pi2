@@ -38,30 +38,43 @@ int buscar_usuario(char nome[], unsigned long *senha_salva)
     return 0;
 }
 
-void ler_senha(char mensagem[], char senha[])
+/* Confere o nome do usuario: nao pode ser vazio, ter espaco
+   ou passar de 30 letras. Devolve 1 se estiver tudo certo. */
+int nome_valido(char nome[])
 {
+    if (strcmp(nome, "") == 0 || strchr(nome, ' ') != NULL || strlen(nome) > 30)
+        return 0;
+    return 1;
+}
+
+/* Mostra a mensagem e le a senha. Devolve 0 se deu problema. */
+int ler_senha(char mensagem[], char senha[])
+{
+    int lido;
     printf("%s", mensagem);
-    fgets(senha, 100, stdin);
-    tirar_enter(senha);
+    lido = ler_linha(senha, 100);
+    if (lido == -1)
+        printf("erro: senha muito grande (maximo 98 caracteres)\n");
+    return lido == 1;
 }
 
 void cmd_registrar(char linha[])
 {
-    char nome[50] = "", senha[100], senha2[100];
+    char *nome = depois_das_palavras(linha, 1);
+    char senha[100], senha2[100];
     unsigned long lixo;
     FILE *arquivo;
 
-    sscanf(linha, "%*s %49s", nome);
-    if (strcmp(nome, "") == 0) {
-        printf("erro: nome invalido. Uso: registrar <usuario>\n");
+    if (!nome_valido(nome)) {
+        printf("erro: nome invalido (uma palavra, ate 30 letras). Uso: registrar <usuario>\n");
         return;
     }
     if (buscar_usuario(nome, &lixo)) {
         printf("erro: o usuario %s ja existe\n", nome);
         return;
     }
-    ler_senha("senha: ", senha);
-    ler_senha("repita a senha: ", senha2);
+    if (!ler_senha("senha: ", senha) || !ler_senha("repita a senha: ", senha2))
+        return;
     if (strcmp(senha, senha2) != 0) {
         printf("erro: as senhas sao diferentes\n");
         return;
@@ -71,6 +84,10 @@ void cmd_registrar(char linha[])
         return;
     }
     arquivo = fopen("usuarios.txt", "a");   /* "a" escreve no final */
+    if (arquivo == NULL) {
+        printf("erro: nao foi possivel salvar o usuario\n");
+        return;
+    }
     fprintf(arquivo, "%s %lu\n", nome, transformar_senha(senha));
     fclose(arquivo);
     printf("usuario %s cadastrado\n", nome);
@@ -78,24 +95,29 @@ void cmd_registrar(char linha[])
 
 void cmd_login(char linha[])
 {
-    char nome[50] = "", senha[100];
+    char *nome = depois_das_palavras(linha, 1);
+    char senha[100];
     unsigned long senha_salva;
 
-    sscanf(linha, "%*s %49s", nome);
     if (strcmp(usuario_logado, "") != 0) {
         printf("erro: %s ja esta logado, use logout antes\n", usuario_logado);
         return;
     }
-    if (!buscar_usuario(nome, &senha_salva)) {
+    if (strcmp(nome, "") == 0) {
+        printf("erro: falta o usuario. Uso: login <usuario>\n");
+        return;
+    }
+    if (!nome_valido(nome) || !buscar_usuario(nome, &senha_salva)) {
         printf("erro: usuario nao existe\n");
         return;
     }
-    ler_senha("senha: ", senha);
+    if (!ler_senha("senha: ", senha))
+        return;
     if (transformar_senha(senha) != senha_salva) {
         printf("erro: senha incorreta\n");
         return;
     }
-    strcpy(usuario_logado, nome);
+    snprintf(usuario_logado, sizeof(usuario_logado), "%s", nome);
     printf("bem-vindo, %s!\n", nome);
 }
 
@@ -106,7 +128,7 @@ void cmd_logout()
         return;
     }
     printf("sessao de %s encerrada\n", usuario_logado);
-    strcpy(usuario_logado, "");
+    usuario_logado[0] = '\0';
 }
 
 void cmd_quem_sou()
