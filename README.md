@@ -9,41 +9,57 @@ Terminal simples feito em C para o Projeto Integrador II (Cibersegurança e Crip
 ## Como compilar e rodar
 
 ```bash
-gcc -o terminal src/main.c src/parser.c src/comandos.c src/cesar.c src/usuarios.c
-```
-
-Se tiver o `make` instalado, basta rodar `make`.
-
-```bash
+gcc -Wall -o terminal src/main.c src/parser.c src/comandos.c src/cesar.c src/afim.c src/usuarios.c
 ./terminal
 ```
 
-No Windows, rode `terminal.exe`.
+Se tiver o `make` instalado, basta rodar `make`. No Windows, rode `terminal.exe`.
+
+## Como rodar os testes
+
+```bash
+make testes
+```
+
+Isso roda `tests/testes.c` (testa as funções do parser, das cifras e da senha) e `tests/testes_comandos.sh` (manda comandos para o terminal e confere a saída, inclusive os casos de erro).
 
 ## Comandos
 
-| Comando | O que faz |
-|---|---|
-| `ajuda` ou `ajuda <comando>` | Mostra os comandos ou explica um deles |
-| `sair` | Fecha o terminal |
-| `ec <texto>` | Repete o texto na tela |
-| `criar <arquivo> <texto>` | Cria um arquivo com o texto |
-| `cat <arquivo>` | Mostra o que tem no arquivo |
-| `cesar cifrar -t <texto> <chave>` | Cifra o texto com a cifra de César (chave de 0 a 25) |
-| `cesar decifrar -t <texto> <chave>` | Decifra o texto |
-| `cesar cifrar -f <arquivo> <chave>` | Cifra o arquivo e salva em `<arquivo>.cifrado` |
-| `cesar decifrar -f <arquivo> <chave>` | Decifra o arquivo e salva em `<arquivo>.decifrado` |
-| `registrar <usuario>` | Cria uma conta (pede a senha duas vezes) |
-| `login <usuario>` | Entra na conta |
-| `logout` | Sai da conta |
-| `quem-sou` | Mostra quem está logado |
+| Comando | O que faz | Limites e erros |
+|---|---|---|
+| `ajuda` | Lista os comandos | — |
+| `ajuda <comando>` | Mostra o uso e um exemplo do comando | Comando que não existe: `comando desconhecido` |
+| `sair` | Fecha a sessão (se tiver) e o terminal | — |
+| `ec <texto>` | Repete o texto na tela | Falta o texto; aspas sem fechar |
+| `criar <arquivo> <texto>` | Cria o arquivo com o texto (se já existir, substitui) | Nome vazio ou com `/` ou `\`; falta o texto; aspas sem fechar |
+| `cat <arquivo>` | Mostra o que tem no arquivo | `arquivo nao encontrado` |
+| `cesar cifrar -t <texto> <k>` | Cifra o texto com a cifra de César | `k` de 0 a 25 |
+| `cesar decifrar -t <texto> <k>` | Decifra o texto | `k` de 0 a 25 |
+| `cesar cifrar -f <arquivo> <k>` | Cifra o arquivo e salva em `<arquivo>.cifrado` | Arquivo não encontrado |
+| `cesar decifrar -f <arquivo> <k>` | Decifra o arquivo e salva em `<arquivo>.decifrado` | Arquivo não encontrado |
+| `afim cifrar -t <texto> <a> <b>` | Cifra o texto com a cifra afim | `a` coprimo de 26; `b` de 0 a 25 |
+| `afim decifrar -t <texto> <a> <b>` | Decifra o texto | Igual ao de cima |
+| `afim cifrar -f <arquivo> <a> <b>` | Cifra o arquivo e salva em `<arquivo>.cifrado` | Arquivo não encontrado |
+| `afim decifrar -f <arquivo> <a> <b>` | Decifra o arquivo e salva em `<arquivo>.decifrado` | Arquivo não encontrado |
+| `registrar <usuario>` | Cria uma conta (pede a senha duas vezes) | Nome vazio, com espaço ou com mais de 30 letras; usuário já existe; senhas diferentes; senha vazia |
+| `login <usuario>` | Entra na conta | Usuário não existe; senha incorreta; já tem alguém logado |
+| `logout` | Sai da conta | `nao ha usuario logado` |
+| `quem-sou` | Mostra quem está logado | Sem sessão: `nenhuma sessao ativa` |
+
+**Limites gerais:**
+
+- A linha digitada pode ter até 998 caracteres. Se passar disso, o terminal mostra `erro: linha muito grande` e ignora a linha inteira.
+- Texto com espaços pode ir entre aspas: `ec "ola   mundo"`. Se o texto começar com aspas, precisa terminar com aspas, senão aparece `erro: aspas sem fechar`.
+- A senha pode ter até 98 caracteres.
+- As cifras só mudam as letras de A a Z (sem acento). Maiúsculas continuam maiúsculas, e espaços, números, pontuação e letras acentuadas não mudam.
+- Os valores de `a` aceitos na cifra afim são: 1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23 e 25.
 
 ## Exemplo
 
 ```
-> cesar cifrar -t ABC 3
-DEF
-> cesar decifrar -t DEF 3
+> afim cifrar -t ABC 5 8
+INS
+> afim decifrar -t INS 5 8
 ABC
 > criar msg.txt Ataque ao amanhecer
 arquivo msg.txt criado
@@ -51,7 +67,17 @@ arquivo msg.txt criado
 resultado salvo em msg.txt.cifrado
 > cat msg.txt.cifrado
 Dwdtxh dr dpdqkhfhu
-> sair
+> registrar ana
+senha: 
+repita a senha: 
+usuario ana cadastrado
+> login ana
+senha: 
+bem-vindo, ana!
+ana> quem-sou
+ana
+ana> sair
+sessao de ana encerrada
 ate logo!
 ```
 
@@ -62,12 +88,13 @@ O código fica na pasta `src/`, separado por assunto:
 | Arquivo | O que tem |
 |---|---|
 | `main.c` | O laço principal que lê a linha e chama o comando |
-| `parser.c` / `parser.h` | Funções para tratar a linha: `tirar_enter`, `tirar_aspas` e `depois_das_palavras` |
+| `parser.c` / `parser.h` | Funções para tratar a linha: `ler_linha`, `tirar_enter`, `tirar_aspas`, `depois_das_palavras`, `separar_ultima_palavra` e `texto_para_numero` |
 | `comandos.c` / `comandos.h` | Os comandos `ajuda`, `ec`, `criar` e `cat` |
-| `cesar.c` / `cesar.h` | A cifra de César (`cesar_letra` e o comando `cesar`) |
+| `cesar.c` / `cesar.h` | A cifra de César |
+| `afim.c` / `afim.h` | A cifra afim |
 | `usuarios.c` / `usuarios.h` | `registrar`, `login`, `logout` e `quem-sou` |
 
-- O `main` fica num laço: mostra o `>`, lê a linha com `fgets`, pega a primeira palavra com `sscanf` e usa `if/else` para chamar a função do comando.
-- Cada comando tem uma função própria (`cmd_ec`, `cmd_criar`, `cmd_cesar`...).
-- **Cifra de César:** cada letra anda `k` posições no alfabeto. A conta é `(letra + k) % 26`, e o `% 26` faz o Z voltar para o A. Para decifrar, usamos `26 - k`. Maiúsculas e minúsculas são mantidas, e espaços, números e pontuação não mudam.
+- O `main` fica num laço: mostra o `>`, lê a linha com `ler_linha`, pega a primeira palavra com `sscanf` e usa `if/else` para chamar a função do comando.
+- **Cifra de César:** cada letra anda `k` posições no alfabeto: `C = (P + k) mod 26`. Para decifrar, usamos `26 - k`.
+- **Cifra afim:** cada letra é multiplicada por `a` e somada com `b`: `C = (a·P + b) mod 26`. Para decifrar: `P = a⁻¹·(C − b) mod 26`, onde `a⁻¹` é o inverso de `a` (o número que faz `a · a⁻¹ mod 26 = 1`). A função `inverso_mod26` testa os números de 1 a 25 até achar o inverso. Se não achar, `a` não é coprimo de 26 e a chave é recusada, porque daria para duas letras virarem a mesma.
 - **Senhas:** ficam em `usuarios.txt`, mas nunca como foram digitadas. A função `transformar_senha` transforma a senha em um número (`h = h * 33 + letra`), e é esse número que é salvo. No login, a senha digitada passa pela mesma conta, e os números são comparados.
