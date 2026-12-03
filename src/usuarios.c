@@ -52,9 +52,9 @@ int ler_senha(char mensagem[], char senha[])
     int lido;
     printf("%s", mensagem);
     lido = ler_linha(senha, 100);
-    if (lido == -1)
+    if (lido == LINHA_GRANDE)
         printf("erro: senha muito grande (maximo 98 caracteres)\n");
-    return lido == 1;
+    return lido == LINHA_OK;
 }
 
 void cmd_registrar(char linha[])

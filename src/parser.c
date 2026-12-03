@@ -4,20 +4,19 @@
 #include "parser.h"
 
 /* Le uma linha do teclado e tira o Enter.
-   Devolve 1 se deu certo, 0 se a entrada acabou e -1 se a linha
-   nao coube no texto (nesse caso o resto da linha e jogado fora). */
+   Devolve LINHA_OK, LINHA_ACABOU ou LINHA_GRANDE (veja parser.h). */
 int ler_linha(char texto[], int tam)
 {
     int c;
     if (fgets(texto, tam, stdin) == NULL)
-        return 0;
+        return LINHA_ACABOU;
     if (strchr(texto, '\n') == NULL && !feof(stdin)) {
         while ((c = getchar()) != '\n' && c != EOF)
             ;   /* joga fora o que sobrou da linha */
-        return -1;
+        return LINHA_GRANDE;
     }
     tirar_enter(texto);
-    return 1;
+    return LINHA_OK;
 }
 
 /* Tira o Enter (\n) e os espacos que sobraram no final do texto */

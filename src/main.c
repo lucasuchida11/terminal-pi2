@@ -20,9 +20,9 @@ int main()
     while (1) {
         printf("%s> ", usuario_logado);          /* ex.: "ana> " */
         lido = ler_linha(linha, TAM);
-        if (lido == 0)
+        if (lido == LINHA_ACABOU)
             break;                               /* acabou a entrada */
-        if (lido == -1) {
+        if (lido == LINHA_GRANDE) {
             printf("erro: linha muito grande (maximo %d caracteres)\n", TAM - 2);
             continue;
         }

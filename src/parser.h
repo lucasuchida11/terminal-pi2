@@ -3,6 +3,11 @@
 
 #define TAM 1000
 
+/* O que a ler_linha devolve */
+#define LINHA_OK      1    /* leu a linha */
+#define LINHA_ACABOU  0    /* a entrada acabou (Ctrl+D) */
+#define LINHA_GRANDE -1    /* a linha nao coube e foi jogada fora */
+
 int ler_linha(char texto[], int tam);
 void tirar_enter(char texto[]);
 int tirar_aspas(char texto[]);
