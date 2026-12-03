@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "../src/parser.h"
+#include "../src/cesar.h"
 #include "../src/afim.h"
 #include "../src/usuarios.h"
 
@@ -23,6 +24,14 @@ void testar(int certo, char nome[])
 void colocar(char t[], char texto[])
 {
     snprintf(t, 100, "%s", texto);
+}
+
+/* Aplica a cesar em um texto inteiro */
+void cesar_texto(char t[], int k)
+{
+    int i;
+    for (i = 0; t[i] != '\0'; i++)
+        t[i] = cesar_letra(t[i], k);
 }
 
 /* Aplica a afim em um texto inteiro */
@@ -83,6 +92,22 @@ int main()
     testar(texto_para_numero("abc") == -1, "texto_para_numero letras");
     testar(texto_para_numero("-3") == -1, "texto_para_numero negativo");
     testar(texto_para_numero("99999") == -1, "texto_para_numero grande demais");
+
+    /* ---------- cifra de Cesar ---------- */
+    colocar(t, "ABC");
+    cesar_texto(t, 3);
+    testar(strcmp(t, "DEF") == 0, "cesar ABC 3 = DEF");
+
+    colocar(t, "xyz");
+    cesar_texto(t, 3);
+    testar(strcmp(t, "abc") == 0, "cesar xyz 3 = abc (da a volta)");
+
+    colocar(t, "Ola, Mundo! 123");
+    cesar_texto(t, 3);
+    testar(strcmp(t, "Rod, Pxqgr! 123") == 0, "cesar mantem pontuacao e numeros");
+
+    cesar_texto(t, 26 - 3);
+    testar(strcmp(t, "Ola, Mundo! 123") == 0, "cesar decifrar volta ao original");
 
     /* ---------- cifra afim ---------- */
     testar(inverso_mod26(1) == 1, "inverso de 1 e 1");
