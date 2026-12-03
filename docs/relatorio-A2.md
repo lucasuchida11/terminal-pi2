@@ -11,6 +11,7 @@ Repositório: https://github.com/lucasuchida11/terminal-pi2
 - **Usuários e sessão:** `registrar`, `login`, `logout` e `quem-sou` (`src/usuarios.c`). As contas ficam em `usuarios.txt`, e a senha é guardada transformada em um número (`h = h * 33 + letra`), nunca como foi digitada.
 - **Cifra afim:** `afim cifrar|decifrar -t|-f ... <a> <b>` (`src/cifras.c`), no mesmo formato da `cesar`. As duas cifras ficam no mesmo arquivo e usam as mesmas funções, porque a César é a afim com `a = 1`.
 - **Correções da A1:** `snprintf` no lugar de `strcpy`/`sprintf`, `fopen` conferido antes de gravar, linhas com mais de 998 caracteres recusadas, erro para aspas sem fechar, exemplo no `ajuda <comando>` e testes automáticos (`make testes`).
+- **Simplificação:** as duas cifras usam as mesmas funções (`trocar_letra` e `cifrar_entrada`), a ajuda virou uma tabela com uma linha por comando, `buscar_usuario` não usa mais ponteiro, os números repetidos ganharam nomes (`LINHA_OK`, `LINHA_GRANDE`, `TAM_SENHA`...) e `tirar_enter` virou `tirar_enter_e_espacos`. O comportamento do terminal não mudou: os testes dos comandos passam sem nenhuma alteração.
 
 ## Cifra afim
 
