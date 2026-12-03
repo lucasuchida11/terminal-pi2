@@ -17,9 +17,9 @@ unsigned long transformar_senha(char senha[])
     return h;
 }
 
-/* Procura o usuario em usuarios.txt. Se achar, devolve 1 e guarda
-   a senha transformada em senha_salva. */
-int buscar_usuario(char nome[], unsigned long *senha_salva)
+/* Procura o usuario em usuarios.txt e devolve a senha transformada dele.
+   Devolve 0 se o usuario nao existe. */
+unsigned long buscar_usuario(char nome[])
 {
     FILE *arquivo = fopen("usuarios.txt", "r");
     char nome_lido[50];
@@ -29,9 +29,8 @@ int buscar_usuario(char nome[], unsigned long *senha_salva)
         return 0;   /* ainda nao tem ninguem cadastrado */
     while (fscanf(arquivo, "%49s %lu", nome_lido, &senha_lida) == 2) {
         if (strcmp(nome_lido, nome) == 0) {
-            *senha_salva = senha_lida;
             fclose(arquivo);
-            return 1;
+            return senha_lida;
         }
     }
     fclose(arquivo);
@@ -62,14 +61,13 @@ void cmd_registrar(char linha[])
 {
     char *nome = depois_das_palavras(linha, 1);
     char senha[100], senha2[100];
-    unsigned long lixo;
     FILE *arquivo;
 
     if (!nome_valido(nome)) {
         printf("erro: nome invalido (uma palavra, ate 30 letras). Uso: registrar <usuario>\n");
         return;
     }
-    if (buscar_usuario(nome, &lixo)) {
+    if (buscar_usuario(nome) != 0) {
         printf("erro: o usuario %s ja existe\n", nome);
         return;
     }
@@ -107,7 +105,8 @@ void cmd_login(char linha[])
         printf("erro: falta o usuario. Uso: login <usuario>\n");
         return;
     }
-    if (!nome_valido(nome) || !buscar_usuario(nome, &senha_salva)) {
+    senha_salva = buscar_usuario(nome);
+    if (senha_salva == 0) {
         printf("erro: usuario nao existe\n");
         return;
     }
