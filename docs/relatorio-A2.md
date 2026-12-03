@@ -9,7 +9,7 @@ Repositório: https://github.com/lucasuchida11/terminal-pi2
 ## O que fizemos
 
 - **Usuários e sessão:** `registrar`, `login`, `logout` e `quem-sou` (`src/usuarios.c`). As contas ficam em `usuarios.txt`, e a senha é guardada transformada em um número (`h = h * 33 + letra`), nunca como foi digitada.
-- **Cifra afim:** `afim cifrar|decifrar -t|-f ... <a> <b>` (`src/afim.c`), no mesmo formato da `cesar`.
+- **Cifra afim:** `afim cifrar|decifrar -t|-f ... <a> <b>` (`src/cifras.c`), no mesmo formato da `cesar`. As duas cifras ficam no mesmo arquivo e usam as mesmas funções, porque a César é a afim com `a = 1`.
 - **Correções da A1:** `snprintf` no lugar de `strcpy`/`sprintf`, `fopen` conferido antes de gravar, linhas com mais de 998 caracteres recusadas, erro para aspas sem fechar, exemplo no `ajuda <comando>` e testes automáticos (`make testes`).
 
 ## Cifra afim

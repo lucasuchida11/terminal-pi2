@@ -9,7 +9,7 @@ Terminal simples feito em C para o Projeto Integrador II (Cibersegurança e Crip
 ## Como compilar e rodar
 
 ```bash
-gcc -Wall -o terminal src/main.c src/parser.c src/comandos.c src/cesar.c src/afim.c src/usuarios.c
+gcc -Wall -o terminal src/main.c src/parser.c src/comandos.c src/cifras.c src/usuarios.c
 ./terminal
 ```
 
@@ -89,12 +89,11 @@ O código fica na pasta `src/`, separado por assunto:
 |---|---|
 | `main.c` | O laço principal que lê a linha e chama o comando |
 | `parser.c` / `parser.h` | Funções para tratar a linha: `ler_linha`, `tirar_enter`, `tirar_aspas`, `depois_das_palavras`, `separar_ultima_palavra` e `texto_para_numero` |
-| `comandos.c` / `comandos.h` | Os comandos `ajuda`, `ec`, `criar` e `cat` |
-| `cesar.c` / `cesar.h` | A cifra de César |
-| `afim.c` / `afim.h` | A cifra afim |
+| `comandos.c` / `comandos.h` | Os comandos `ajuda`, `ec`, `criar` e `cat` (a ajuda fica numa tabela, uma linha por comando) |
+| `cifras.c` / `cifras.h` | A cifra de César e a cifra afim (`trocar_letra`, `inverso_mod26`, `cesar` e `afim`) |
 | `usuarios.c` / `usuarios.h` | `registrar`, `login`, `logout` e `quem-sou` |
 
 - O `main` fica num laço: mostra o `>`, lê a linha com `ler_linha`, pega a primeira palavra com `sscanf` e usa `if/else` para chamar a função do comando.
-- **Cifra de César:** cada letra anda `k` posições no alfabeto: `C = (P + k) mod 26`. Para decifrar, usamos `26 - k`.
 - **Cifra afim:** cada letra é multiplicada por `a` e somada com `b`: `C = (a·P + b) mod 26`. Para decifrar: `P = a⁻¹·(C − b) mod 26`, onde `a⁻¹` é o inverso de `a` (o número que faz `a · a⁻¹ mod 26 = 1`). A função `inverso_mod26` testa os números de 1 a 25 até achar o inverso. Se não achar, `a` não é coprimo de 26 e a chave é recusada, porque daria para duas letras virarem a mesma.
+- **Cifra de César:** cada letra anda `k` posições no alfabeto: `C = (P + k) mod 26`. Isso é a cifra afim com `a = 1` e `b = k`, então o comando `cesar` usa as mesmas funções da afim. A função `trocar_letra` faz a conta de uma letra, e a `cifrar_entrada` aplica a cifra no texto (`-t`) ou no arquivo (`-f`).
 - **Senhas:** ficam em `usuarios.txt`, mas nunca como foram digitadas. A função `transformar_senha` transforma a senha em um número (`h = h * 33 + letra`), e é esse número que é salvo. No login, a senha digitada passa pela mesma conta, e os números são comparados.
