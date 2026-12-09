@@ -10,12 +10,23 @@
 #include "cifras.h"
 #include "usuarios.h"
 
+/* Comandos que podem ser usados sem login. Devolve 1 se pode. */
+int comando_sem_login(char comando[])
+{
+    if (strcmp(comando, "ajuda") == 0 || strcmp(comando, "registrar") == 0 ||
+        strcmp(comando, "login") == 0 || strcmp(comando, "logout") == 0 ||
+        strcmp(comando, "quem-sou") == 0)
+        return 1;
+    return 0;
+}
+
 int main()
 {
     char linha[TAM], comando[50];
     int lido;
 
     printf("Terminal PI2 - digite ajuda para ver os comandos\n");
+    printf("Para usar o terminal, faca login (ou registrar, se nao tiver conta)\n");
 
     while (1) {
         printf("%s> ", usuario_logado);          /* ex.: "ana> " */
@@ -38,6 +49,8 @@ int main()
             printf("ate logo!\n");
             break;
         }
+        else if (strcmp(usuario_logado, "") == 0 && !comando_sem_login(comando))
+            printf("erro: faca login antes. Use: login <usuario> (ou registrar <usuario>)\n");
         else if (strcmp(comando, "ajuda") == 0)     cmd_ajuda(linha);
         else if (strcmp(comando, "ec") == 0)        cmd_ec(linha);
         else if (strcmp(comando, "criar") == 0)     cmd_criar(linha);

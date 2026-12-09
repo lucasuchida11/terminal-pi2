@@ -25,6 +25,8 @@ Isso roda `tests/testes.c` (testa as funções do parser, das cifras e da senha)
 
 ## Comandos
 
+**É obrigatório fazer login para usar o terminal.** Sem login, só funcionam `ajuda`, `sair`, `registrar`, `login`, `logout` e `quem-sou`. Os outros comandos mostram `erro: faca login antes`.
+
 | Comando | O que faz | Limites e erros |
 |---|---|---|
 | `ajuda` | Lista os comandos | — |
@@ -57,16 +59,8 @@ Isso roda `tests/testes.c` (testa as funções do parser, das cifras e da senha)
 ## Exemplo
 
 ```
-> afim cifrar -t ABC 5 8
-INS
-> afim decifrar -t INS 5 8
-ABC
-> criar msg.txt Ataque ao amanhecer
-arquivo msg.txt criado
-> cesar cifrar -f msg.txt 3
-resultado salvo em msg.txt.cifrado
-> cat msg.txt.cifrado
-Dwdtxh dr dpdqkhfhu
+> cesar cifrar -t ABC 3
+erro: faca login antes. Use: login <usuario> (ou registrar <usuario>)
 > registrar ana
 senha: 
 repita a senha: 
@@ -74,6 +68,16 @@ usuario ana cadastrado
 > login ana
 senha: 
 bem-vindo, ana!
+ana> afim cifrar -t ABC 5 8
+INS
+ana> afim decifrar -t INS 5 8
+ABC
+ana> criar msg.txt Ataque ao amanhecer
+arquivo msg.txt criado
+ana> cesar cifrar -f msg.txt 3
+resultado salvo em msg.txt.cifrado
+ana> cat msg.txt.cifrado
+Dwdtxh dr dpdqkhfhu
 ana> quem-sou
 ana
 ana> sair
@@ -94,6 +98,7 @@ O código fica na pasta `src/`, separado por assunto:
 | `usuarios.c` / `usuarios.h` | `registrar`, `login`, `logout` e `quem-sou` |
 
 - O `main` fica num laço: mostra o `>`, lê a linha com `ler_linha`, pega a primeira palavra com `sscanf` e usa `if/else` para chamar a função do comando.
+- **Login obrigatório:** antes de chamar o comando, o `main` confere se tem alguém logado (`usuario_logado` diferente de `""`). Se ninguém estiver logado e o comando não for um dos liberados (a função `comando_sem_login` diz quais são), o terminal mostra o erro e não roda o comando.
 - **Cifra afim:** cada letra é multiplicada por `a` e somada com `b`: `C = (a·P + b) mod 26`. Para decifrar: `P = a⁻¹·(C − b) mod 26`, onde `a⁻¹` é o inverso de `a` (o número que faz `a · a⁻¹ mod 26 = 1`). A função `inverso_mod26` testa os números de 1 a 25 até achar o inverso. Se não achar, `a` não é coprimo de 26 e a chave é recusada, porque daria para duas letras virarem a mesma.
 - **Cifra de César:** cada letra anda `k` posições no alfabeto: `C = (P + k) mod 26`. Isso é a cifra afim com `a = 1` e `b = k`, então o comando `cesar` usa as mesmas funções da afim. A função `trocar_letra` faz a conta de uma letra, e a `cifrar_entrada` aplica a cifra no texto (`-t`) ou no arquivo (`-f`).
 - **Senhas:** ficam em `usuarios.txt`, mas nunca como foram digitadas. A função `transformar_senha` transforma a senha em um número (`h = h * 33 + letra`), e é esse número que é salvo. No login, a senha digitada passa pela mesma conta, e os números são comparados.
